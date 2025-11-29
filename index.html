@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Slider Negro y Verde - Sin Texto</title>
+  <style>
+    body {
+      margin: 0;
+      background: #000;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: "Poppins", sans-serif;
+    }
+
+    .slider-container {
+      position: relative;
+      width: 95%;
+      max-width: 1400px;
+      overflow: hidden;
+      border-radius: 20px;
+      border: 3px solid #00cc44;
+      box-shadow: 0 0 30px rgba(0,204,68,0.4);
+      animation: glow 3s ease-in-out infinite;
+    }
+
+    .slider-track {
+      display: flex;
+      width: 100%;
+      transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .slide {
+      min-width: 100%;
+      height: 650px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #000;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 0.4s ease, filter 0.3s ease;
+    }
+
+    .slide:hover img {
+      transform: scale(1.05);
+      filter: brightness(1.15);
+    }
+
+    /* FLECHAS */
+    .arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0,0,0,0.8);
+      border: 2px solid #00cc44;
+      color: #00cc44;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      font-size: 30px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      user-select: none;
+      z-index: 10;
+      opacity: 0.85;
+    }
+
+    .arrow:hover {
+      box-shadow: 0 0 20px #00cc44, 0 0 40px rgba(0,204,68,0.3);
+      background: rgba(0,204,68,0.15);
+      transform: translateY(-50%) scale(1.15);
+    }
+
+    .arrow.left { left: -70px; }
+    .arrow.right { right: -70px; }
+
+    /* DOTS */
+    .progress-dots {
+      position: absolute;
+      bottom: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      border: 1px solid #00cc44;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .dot.active {
+      background: #00cc44;
+      box-shadow: 0 0 10px #00cc44;
+      transform: scale(1.3);
+    }
+
+    /* EFECTO DE BRILLO */
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 30px rgba(0,204,68,0.4); }
+      50% { box-shadow: 0 0 50px rgba(0,204,68,0.6); }
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 700px) {
+      .slide { height: 450px; }
+      .arrow { width: 45px; height: 45px; font-size: 22px; }
+      .arrow.left { left: -55px; }
+      .arrow.right { right: -55px; }
+    }
+
+    @media (max-width: 500px) {
+      .slide { height: 350px; }
+      .arrow { width: 40px; height: 40px; font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="slider-container">
+    <div class="slider-track" id="track">
+
+      <div class="slide"><img src="1.png"></div>
+      <div class="slide"><img src="2.png"></div>
+      <div class="slide"><img src="3.png"></div>
+      <div class="slide"><img src="4.png"></div>
+
+    </div>
+
+    <div class="arrow left" id="btnLeft">❮</div>
+    <div class="arrow right" id="btnRight">❯</div>
+
+    <div class="progress-dots">
+      <div class="dot active" data-index="0"></div>
+      <div class="dot" data-index="1"></div>
+      <div class="dot" data-index="2"></div>
+      <div class="dot" data-index="3"></div>
+    </div>
+  </div>
+
+  <script>
+    const track = document.getElementById("track");
+    const btnLeft = document.getElementById("btnLeft");
+    const btnRight = document.getElementById("btnRight");
+    const dots = document.querySelectorAll(".dot");
+    const total = 4;
+
+    let index = 0;
+
+    const slideSound = new Audio("song.mp3");
+    slideSound.volume = 0.25;
+
+    function playSound() {
+      slideSound.currentTime = 0;
+      slideSound.play().catch(() => {});
+    }
+
+    function update() {
+      track.style.transform = `translateX(-${index * 100}%)`;
+      dots.forEach((d, i) => d.classList.toggle("active", i === index));
+      playSound();
+    }
+
+    btnRight.onclick = () => {
+      index = (index + 1) % total;
+      update();
+    };
+
+    btnLeft.onclick = () => {
+      index = (index - 1 + total) % total;
+      update();
+    };
+
+    dots.forEach(dot => {
+      dot.onclick = () => {
+        index = parseInt(dot.dataset.index);
+        update();
+      };
+    });
+
+    // CLICK IZQ / DER EN LA IMAGEN
+    document.querySelectorAll(".slide").forEach(slide => {
+      slide.onclick = (e) => {
+        e.offsetX < slide.clientWidth / 2
+          ? index = (index - 1 + total) % total
+          : index = (index + 1) % total;
+
+        update();
+      };
+    });
+  </script>
+
+</body>
+</html>
